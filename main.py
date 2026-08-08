@@ -6,6 +6,8 @@ from dom_bridge import DOMBridge
 from script_loader import ScriptLoader
 from javascript_engine import JavaScriptEngine
 from dom import Element
+from tree_printer import print_tree
+from browser import Browser
 
 
 # =========================
@@ -36,20 +38,16 @@ bridge = DOMBridge(dom)
 
 
 # =========================
-# 4. MOSTRAR DOM ANTES
+# 4. DOM ANTES DE JS
 # =========================
 
 print("=== DOM ANTES DE JAVASCRIPT ===")
 
-print("titulo:",
-      bridge.get_text_content("titulo"))
-
-print("mensaje:",
-      bridge.get_text_content("mensaje"))
+print_tree(dom)
 
 
 # =========================
-# 5. BUSCAR <script>
+# 5. BUSCAR SCRIPT
 # =========================
 
 script_src = None
@@ -62,20 +60,14 @@ def buscar_script(node):
     if isinstance(node, Element):
 
         if node.tag == "script":
-
             script_src = node.attributes.get("src")
-
             return
 
     for child in node.children:
-
         buscar_script(child)
 
 
 buscar_script(dom)
-
-print("\n=== SCRIPT ENCONTRADO ===")
-print(script_src)
 
 
 # =========================
@@ -90,15 +82,10 @@ javascript = script_loader.load(
 
 
 # =========================
-# 7. CREAR QUICKJS
+# 7. EJECUTAR JAVASCRIPT
 # =========================
 
 engine = JavaScriptEngine(bridge)
-
-
-# =========================
-# 8. EJECUTAR JAVASCRIPT
-# =========================
 
 print("\n=== EJECUTANDO JAVASCRIPT ===")
 
@@ -106,13 +93,18 @@ engine.execute(javascript.source)
 
 
 # =========================
-# 9. COMPROBAR DOM
+# 8. DOM DESPUES DE JS
 # =========================
 
 print("\n=== DOM DESPUES DE JAVASCRIPT ===")
 
-print("titulo:",
-      bridge.get_text_content("titulo"))
+print_tree(dom)
 
-print("mensaje:",
-      bridge.get_text_content("mensaje"))
+
+# =========================
+# 9. MOSTRAR NAVEGADOR
+# =========================
+
+browser = Browser()
+
+browser.display(dom)
