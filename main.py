@@ -2,109 +2,69 @@ from document_loader import DocumentLoader
 from tokenizer import HTMLTokenizer
 from lexer import HTMLLexer
 from tree_builder import TreeBuilder
+
 from dom_bridge import DOMBridge
 from script_loader import ScriptLoader
 from javascript_engine import JavaScriptEngine
-from dom import Element
-from tree_printer import print_tree
-from browser import Browser
+
+from style_discovery import StyleDiscovery
+from css_loader import CSSLoader
+from css_parser import CSSParser
+from style_resolver import StyleResolver
+
+from render_tree_builder import RenderTreeBuilder
+from layout_engine import LayoutEngine
+from render_browser import RenderBrowser
 
 
-# =========================
-# 1. CARGAR HTML
-# =========================
-
-loader = DocumentLoader()
-
-html = loader.load("resources/index.html")
-
-
-# =========================
-# 2. CONSTRUIR DOM
-# =========================
-
+# Construir DOM
+html = DocumentLoader().load("resources/index.html")
 tokens = HTMLTokenizer().tokenize(html)
-
 lexer_tokens = HTMLLexer().analyze(tokens)
-
 dom = TreeBuilder().build(lexer_tokens)
 
 
-# =========================
-# 3. CREAR DOM BRIDGE
-# =========================
+# Construir CSSOM
+stylesheets = StyleDiscovery().discover(dom)
+css_source = CSSLoader().load(
+    "resources/" + stylesheets[0]
+)
+cssom = CSSParser().parse(css_source.source)
 
+
+# Conectar JavaScript con el DOM
 bridge = DOMBridge(dom)
 
-
-# =========================
-# 4. DOM ANTES DE JS
-# =========================
-
-print("=== DOM ANTES DE JAVASCRIPT ===")
-
-print_tree(dom)
-
-
-# =========================
-# 5. BUSCAR SCRIPT
-# =========================
-
-script_src = None
-
-
-def buscar_script(node):
-
-    global script_src
-
-    if isinstance(node, Element):
-
-        if node.tag == "script":
-            script_src = node.attributes.get("src")
-            return
-
-    for child in node.children:
-        buscar_script(child)
-
-
-buscar_script(dom)
-
-
-# =========================
-# 6. CARGAR JAVASCRIPT
-# =========================
-
-script_loader = ScriptLoader()
-
-javascript = script_loader.load(
-    "resources/" + script_src
+javascript = ScriptLoader().load(
+    "resources/app.js"
 )
 
-
-# =========================
-# 7. EJECUTAR JAVASCRIPT
-# =========================
-
 engine = JavaScriptEngine(bridge)
-
-print("\n=== EJECUTANDO JAVASCRIPT ===")
-
 engine.execute(javascript.source)
 
 
-# =========================
-# 8. DOM DESPUES DE JS
-# =========================
-
-print("\n=== DOM DESPUES DE JAVASCRIPT ===")
-
-print_tree(dom)
+# Resolver estilos
+resolver = StyleResolver()
 
 
-# =========================
-# 9. MOSTRAR NAVEGADOR
-# =========================
+# Construir Render Tree
+render_tree = RenderTreeBuilder(
+    resolver
+).build(
+    dom,
+    cssom
+)
 
-browser = Browser()
 
-browser.display(dom)
+# Calcular Layout
+layout_engine = LayoutEngine(
+    width=800,
+    height=600
+)
+
+layout_engine.layout(render_tree)
+
+
+# Paint
+browser = RenderBrowser()
+browser.display(render_tree)

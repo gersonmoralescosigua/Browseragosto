@@ -11,6 +11,10 @@ class TreeBuilder:
 
         stack = [document]
 
+        void_elements = {
+            "link"
+        }
+
         for token in lexer_tokens:
 
             if token.token_type == "OPEN_TAG":
@@ -24,7 +28,8 @@ class TreeBuilder:
 
                 stack[-1].children.append(element)
 
-                stack.append(element)
+                if token.tag not in void_elements:
+                    stack.append(element)
 
             elif token.token_type == "TEXT":
 
@@ -36,6 +41,7 @@ class TreeBuilder:
 
             elif token.token_type == "CLOSE_TAG":
 
-                stack.pop()
+                if len(stack) > 1:
+                    stack.pop()
 
         return document

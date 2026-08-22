@@ -2,12 +2,10 @@ console.log("JavaScript iniciado");
 
 let titulo = document.getElementById("titulo");
 
-console.log(titulo.textContent);
+titulo.style.color = "red";
 
-titulo.textContent = "QuickJS funcionando";
+titulo.style.fontSize = "80px";
 
-let mensaje = document.getElementById("mensaje");
-
-mensaje.textContent = "DOM modificado desde JavaScript";
+console.log("Estilos modificados");
 
 console.log("JavaScript finalizado");
