@@ -7,6 +7,28 @@ class DOMBridge:
     def __init__(self, dom):
         self.dom = dom
 
+        # Observadores del pipeline de renderizado
+        self.mutation_listeners = []
+
+
+    # =========================
+    # NOTIFICACION DE MUTACIONES
+    # =========================
+
+    def add_mutation_listener(self, listener):
+
+        self.mutation_listeners.append(listener)
+
+
+    def _notify(self, mutation_type, property_name=None):
+
+        for listener in self.mutation_listeners:
+
+            listener(
+                mutation_type,
+                property_name
+            )
+
 
     def find_by_id(self, element_id):
 
@@ -80,6 +102,9 @@ class DOMBridge:
             text_node
         )
 
+        # DOM Mutation -> Render Tree invalidado
+        self._notify("dom")
+
         return True
 
 
@@ -110,6 +135,12 @@ class DOMBridge:
         element.style[
             css_property
         ] = value
+
+        # Style Mutation -> Computed Style invalidado
+        self._notify(
+            "style",
+            css_property
+        )
 
         return True
 

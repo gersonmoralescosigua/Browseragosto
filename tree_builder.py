@@ -12,12 +12,25 @@ class TreeBuilder:
         stack = [document]
 
         void_elements = {
-            "link"
+            "link",
+            "meta",
+            "input",
+            "img",
+            "br",
+            "hr"
         }
 
         for token in lexer_tokens:
 
+            # =========================
+            # OPEN TAG
+            # =========================
+
             if token.token_type == "OPEN_TAG":
+
+                # Ignorar DOCTYPE
+                if token.tag.lower() == "!doctype":
+                    continue
 
                 element = Element(
                     token.tag,
@@ -26,22 +39,44 @@ class TreeBuilder:
 
                 element.parent = stack[-1]
 
-                stack[-1].children.append(element)
+                stack[-1].children.append(
+                    element
+                )
 
-                if token.tag not in void_elements:
-                    stack.append(element)
+                # Los void elements no entran
+                # a la pila
+                if token.tag.lower() not in void_elements:
+
+                    stack.append(
+                        element
+                    )
+
+
+            # =========================
+            # TEXT
+            # =========================
 
             elif token.token_type == "TEXT":
 
-                text = TextNode(token.text)
+                text = TextNode(
+                    token.text
+                )
 
                 text.parent = stack[-1]
 
-                stack[-1].children.append(text)
+                stack[-1].children.append(
+                    text
+                )
+
+
+            # =========================
+            # CLOSE TAG
+            # =========================
 
             elif token.token_type == "CLOSE_TAG":
 
                 if len(stack) > 1:
                     stack.pop()
+
 
         return document
